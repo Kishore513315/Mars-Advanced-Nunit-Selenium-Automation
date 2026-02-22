@@ -2,19 +2,23 @@
 # .NET / Visual Studio
 #############################################
 
-## Build results
 bin/
 obj/
 out/
+publish/
 
-## Visual Studio folder
 .vs/
+.vscode/
+
 *.user
 *.suo
 *.userosscache
 *.sln.docstates
 
-## Rider / JetBrains
+#############################################
+# Rider / JetBrains
+#############################################
+
 .idea/
 *.iml
 
@@ -25,6 +29,9 @@ out/
 TestResults/
 *.trx
 *.log
+*.VisualState.xml
+TestResult.xml
+nunit-*.xml
 
 #############################################
 # Selenium / Reports
@@ -34,18 +41,38 @@ Reports/
 Screenshots/
 
 #############################################
-# Extent Reports output
+# Extent Reports
 #############################################
 
 extent-report/
 ExtentReports/
 
 #############################################
-# OS generated files
+# Coverage
 #############################################
 
-.DS_Store
-Thumbs.db
+coverage/
+coverage.*
+*.coverage
+*.coveragexml
+
+#############################################
+# Build files
+#############################################
+
+*.cache
+*.pdb
+*.exe
+*.dll
+
+#############################################
+# NuGet
+#############################################
+
+packages/
+.nuget/
+project.assets.json
+project.nuget.cache
 
 #############################################
 # Environment / Secrets
@@ -55,13 +82,14 @@ appsettings.local.json
 *.env
 
 #############################################
-# NuGet packages (optional)
+# OS files
 #############################################
 
-packages/
+.DS_Store
+Thumbs.db
 
 #############################################
-# Temporary files
+# Temp files
 #############################################
 
 *.tmp

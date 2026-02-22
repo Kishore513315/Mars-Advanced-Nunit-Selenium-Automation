@@ -4,26 +4,40 @@ using Mars_Advanced_Nunit_Selenium_Automation.Utilities;
 
 namespace Mars_Advanced_Nunit_Selenium_Automation.Drivers
 {
-    public class DriverFactory
+    public static class DriverFactory
     {
-        public static IWebDriver Driver;
+        private static IWebDriver driver;
+
+        public static IWebDriver Driver => driver;
 
         public static void InitDriver()
         {
+            if (driver != null)
+                return;
+
             string browser = ConfigReader.Browser;
 
             if (browser.Equals("Chrome"))
             {
-                Driver = new ChromeDriver();
+                driver = new ChromeDriver();
+            }
+            else
+            {
+                throw new Exception("Browser not supported: " + browser);
             }
 
-            Driver.Manage().Window.Maximize();
-            Driver.Navigate().GoToUrl(ConfigReader.BaseUrl);
+            driver.Manage().Window.Maximize();
+            driver.Navigate().GoToUrl(ConfigReader.BaseUrl);
         }
 
         public static void QuitDriver()
         {
-            Driver.Quit();
+            if (driver != null)
+            {
+                driver.Quit();
+                driver.Dispose();
+                driver = null;
+            }
         }
     }
 }
