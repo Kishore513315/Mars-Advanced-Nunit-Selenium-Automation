@@ -5,10 +5,16 @@ namespace Mars_Advanced_Nunit_Selenium_Automation.Utilities
 {
     public static class JsonReader
     {
-        public static T Load<T>(string filePath)
+        public static T ReadJson<T>(string filePath)
         {
-            var json = File.ReadAllText(filePath);
-            return JsonConvert.DeserializeObject<T>(json);
+            if (!File.Exists(filePath))
+            {
+                throw new FileNotFoundException($"JSON file not found at: {filePath}");
+            }
+
+            string jsonContent = File.ReadAllText(filePath);
+
+            return JsonConvert.DeserializeObject<T>(jsonContent);
         }
     }
 }

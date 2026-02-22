@@ -1,0 +1,190 @@
+﻿using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
+using SeleniumExtras.WaitHelpers;
+using Mars_Advanced_Nunit_Selenium_Automation.Drivers;
+using System;
+using System.Linq;
+using System.Threading;
+
+namespace Mars_Advanced_Nunit_Selenium_Automation.Pages
+{
+    public class LanguagesPage
+    {
+        private readonly IWebDriver driver;
+        private readonly WebDriverWait wait;
+
+        public LanguagesPage()
+        {
+            driver = DriverFactory.Driver;
+            wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15));
+        }
+
+        private By LanguagesTab => By.CssSelector("a[data-tab='first']");
+
+        private By AddNewButton => By.XPath("//html/body/div[1]/div/section[2]/div/div/div/div[3]/form/div[2]/div/div[2]/div/table/thead/tr/th[3]/div");
+
+        private By LanguageInput => By.CssSelector("input[placeholder='Add Language']");
+        private By LevelDropdown => By.CssSelector("select[name='level']");
+        private By AddButton => By.CssSelector("input[value='Add']");
+        private By UpdateButton => By.CssSelector("input[value='Update']");
+
+        private By ToastMessage => By.CssSelector(".ns-box-inner, div.ns-box-inner");
+        private By InlineValidationMessage =>
+            By.XPath("//div[contains(@class,'ui negative message') or contains(@class,'validation') or contains(@class,'error')]");
+
+        private By TableRows => By.XPath("//table/tbody/tr");
+        private By TableAny => By.XPath("//table");
+
+        private By EditIcon(string language) =>
+            By.XPath($"//table//tbody//tr//td[normalize-space()='{language}']/following-sibling::td//i[contains(@class,'write')]");
+
+        private By DeleteIcon(string language) =>
+            By.XPath($"//table//tbody//tr//td[normalize-space()='{language}']/following-sibling::td//i[contains(@class,'remove')]");
+
+        private By FirstRowDeleteIcon => By.XPath("//table/tbody/tr[1]//i[contains(@class,'remove')]");
+
+        public void GoToLanguagesTab()
+        {
+            var tab = wait.Until(ExpectedConditions.ElementToBeClickable(LanguagesTab));
+            TryClick(tab);
+
+            wait.Until(ExpectedConditions.ElementExists(TableAny));
+        }
+
+        public void ClickAddNew()
+        {
+            var btn = wait.Until(ExpectedConditions.ElementIsVisible(AddNewButton));
+            ScrollIntoView(btn);
+            TryClick(btn);
+
+            wait.Until(ExpectedConditions.ElementIsVisible(LanguageInput));
+        }
+
+        public void EnterLanguageAndLevel(string language, string level)
+        {
+            var input = wait.Until(ExpectedConditions.ElementIsVisible(LanguageInput));
+            input.Clear();
+
+            if (language != null)
+                input.SendKeys(language);
+
+            if (!string.IsNullOrWhiteSpace(level))
+            {
+                var dropdownEl = wait.Until(ExpectedConditions.ElementIsVisible(LevelDropdown));
+                var select = new SelectElement(dropdownEl);
+                select.SelectByText(level);
+            }
+        }
+
+        public void ClickAdd()
+        {
+            var add = wait.Until(ExpectedConditions.ElementToBeClickable(AddButton));
+            TryClick(add);
+        }
+
+        public void EditLanguage(string existingLanguage, string newLanguage, string? newLevel = null)
+        {
+            var edit = wait.Until(ExpectedConditions.ElementToBeClickable(EditIcon(existingLanguage)));
+            ScrollIntoView(edit);
+            TryClick(edit);
+
+            var input = wait.Until(ExpectedConditions.ElementIsVisible(LanguageInput));
+            input.Clear();
+            input.SendKeys(newLanguage);
+
+            if (!string.IsNullOrWhiteSpace(newLevel))
+            {
+                var dropdownEl = wait.Until(ExpectedConditions.ElementIsVisible(LevelDropdown));
+                var select = new SelectElement(dropdownEl);
+                select.SelectByText(newLevel);
+            }
+
+            var update = wait.Until(ExpectedConditions.ElementToBeClickable(UpdateButton));
+            TryClick(update);
+        }
+
+        public void DeleteLanguage(string language)
+        {
+            var del = wait.Until(ExpectedConditions.ElementToBeClickable(DeleteIcon(language)));
+            ScrollIntoView(del);
+            TryClick(del);
+        }
+
+        public int GetRowCount()
+        {
+            return driver.FindElements(TableRows).Count;
+        }
+
+        public bool IsLanguagePresent(string language)
+        {
+            return driver.FindElements(By.XPath($"//table//tbody//tr//td[normalize-space()='{language}']")).Count > 0;
+        }
+
+        public bool IsAddNewUsable()
+        {
+            var els = driver.FindElements(AddNewButton);
+            if (els.Count == 0) return false;
+            return els.Any(e => e.Displayed && e.Enabled);
+        }
+
+        public string GetAnyMessage()
+        {
+            Thread.Sleep(250);
+
+            var inline = driver.FindElements(InlineValidationMessage);
+            if (inline.Count > 0)
+            {
+                var txt = inline.First().Text.Trim();
+                if (!string.IsNullOrWhiteSpace(txt)) return txt;
+            }
+
+            var toast = driver.FindElements(ToastMessage);
+            if (toast.Count > 0)
+            {
+                var txt = toast.First().Text.Trim();
+                if (!string.IsNullOrWhiteSpace(txt)) return txt;
+            }
+
+            return "No message displayed";
+        }
+
+        public void DeleteAllLanguages()
+        {
+            GoToLanguagesTab();
+
+            while (driver.FindElements(TableRows).Count > 0)
+            {
+                try
+                {
+                    var del = wait.Until(ExpectedConditions.ElementIsVisible(FirstRowDeleteIcon));
+                    ScrollIntoView(del);
+                    TryClick(del);
+                    Thread.Sleep(400);
+                }
+                catch (StaleElementReferenceException)
+                {
+                }
+                catch (WebDriverTimeoutException)
+                {
+                }
+            }
+        }
+
+        private void TryClick(IWebElement element)
+        {
+            try
+            {
+                element.Click();
+            }
+            catch
+            {
+                ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].click();", element);
+            }
+        }
+
+        private void ScrollIntoView(IWebElement element)
+        {
+            ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].scrollIntoView(true);", element);
+        }
+    }
+}
