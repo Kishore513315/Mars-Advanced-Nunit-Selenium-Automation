@@ -1,40 +1,47 @@
 ﻿using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
 using Mars_Advanced_Nunit_Selenium_Automation.Drivers;
+using System;
+using Mars_Advanced_Nunit_Selenium_Automation.Pages.Components.Shared;
+using Mars_Advanced_Nunit_Selenium_Automation.Pages.Components.SignIn;
 
 namespace Mars_Advanced_Nunit_Selenium_Automation.Pages
 {
     public class LoginPage
     {
-        private IWebDriver driver;
+        private readonly IWebDriver driver;
+        private readonly WebDriverWait wait;
+
+        private readonly HeaderComponent header;
+        private readonly LoginFormComponent loginForm;
 
         public LoginPage()
         {
             driver = DriverFactory.Driver;
+            wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+
+            header = new HeaderComponent(driver, wait);
+            loginForm = new LoginFormComponent(driver, wait);
         }
-
-        // ✅ Best Locators
-        private IWebElement SignInButton => driver.FindElement(By.XPath("//a[contains(text(),'Sign In')]"));
-        private IWebElement EmailInput => driver.FindElement(By.Name("email"));
-
-        private IWebElement PasswordInput => driver.FindElement(By.Name("password"));
-
-        private IWebElement LoginButton => driver.FindElement(By.XPath("//button[contains(text(),'Login')]"));
-
-        // Actions
 
         public void GoToLoginPage()
         {
-            SignInButton.Click();
+            header.ClickSignIn();
         }
+
         public void Login(string username, string password)
         {
-            EmailInput.Clear();
-            EmailInput.SendKeys(username);
+            loginForm.Login(username, password);
+        }
 
-            PasswordInput.Clear();
-            PasswordInput.SendKeys(password);
+        public string GetGreetingText()
+        {
+            return header.GetGreetingText();
+        }
 
-            LoginButton.Click();
+        public bool IsGreetingVisible()
+        {
+            return header.IsGreetingVisible();
         }
     }
 }
